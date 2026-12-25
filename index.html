@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="network">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 20 — مختبر هندسة الاتصالات والهوائيات | Telecommunications &amp; Antenna Engineering Lab</title>
+<meta name="description" content="مختبر جامعي تفاعلي: ميزانية رابط فرايس، هوائيات ونمط إشعاع، تعديل وBER وشانون، انتشار وهاتا ورايلي ودوبلر، خط نقل وVSWR، وانحدار RSSI من CSV — محسوب لحظياً بحدود نموذج موثقة. Interactive university lab: Friis link budget, antennas and radiation pattern, modulation BER and Shannon, propagation Hata Rayleigh Doppler, transmission line VSWR, RSSI CSV regression — computed live with documented limits.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23f43f3f%22/></svg>">
+<meta name="author" content="Developer Mortada">
+<meta property="og:title" content="LAB 20 — Telecommunications &amp; Antenna Engineering Lab">
+<meta property="og:description" content="MURTAZA ENGINEERING &amp; TECHNOLOGY LABS — Developer: MURTAZA">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://murtaza-omr.github.io/lab-telecom-antennas/">
+<style>
+
+:root{--bg:#050b18;--bg2:#0a1428;--card:#0d1a33;--card2:#101f3d;--ink:#eaf4ff;--mut:#9db8d8;--em:#34ffb2;--ice:#38e1ff;--vio:#8a7dff;--pink:#ff5ea8;--warn:#ffd166;--bad:#ff6b6b;--line:rgba(56,225,255,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(138,125,255,.22),transparent 60%),radial-gradient(1000px 500px at 10% 0%,rgba(52,255,178,.14),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+a{color:var(--ice)}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 90px;position:relative;z-index:1}
+header.hero{padding:34px 0 10px;text-align:center}
+.kicker{letter-spacing:.22em;font-weight:800;color:var(--em);font-size:.82rem}
+h1{font-size:clamp(1.6rem,5vw,2.9rem);margin:.25em 0 .15em;line-height:1.3}
+.sub{color:var(--mut);max-width:880px;margin:0 auto}
+.dev{font-weight:800;color:var(--ice)}
+nav.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}
+.btn,button.act,label.act{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(56,225,255,.08);color:var(--ink);text-decoration:none;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn:hover,button.act:hover,label.act:hover{background:rgba(56,225,255,.18)}
+button.act.primary{background:linear-gradient(90deg,rgba(52,255,178,.25),rgba(56,225,255,.25))}
+.langbar{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.langbar button{min-width:88px}
+.langbar button[aria-pressed="true"]{background:rgba(52,255,178,.28);border-color:var(--em)}
+section{margin-top:34px}
+h2{font-size:clamp(1.3rem,3.4vw,1.9rem);margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 14px;max-width:940px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px}
+.kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px;min-height:104px}
+.kpi .kl{color:var(--mut);font-size:.86rem;font-weight:700}
+.kpi .kv{font-size:clamp(1.02rem,4.2vw,1.45rem);font-weight:900;color:var(--em);direction:ltr;text-align:start;unicode-bidi:isolate;word-break:break-word;overflow-wrap:anywhere;line-height:1.3}
+.kpi.warn{border-color:rgba(255,209,102,.75)}.kpi.warn .kv{color:var(--warn)}
+.kpi.bad{border-color:rgba(255,107,107,.8)}.kpi.bad .kv{color:var(--bad)}
+.kpi .ku{color:var(--ice);font-size:.85rem;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid2>*{min-width:0}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px 16px}
+.ctl label{display:block;font-weight:700;font-size:.92rem;margin-bottom:4px}
+.ctl .row{display:flex;align-items:center;gap:8px}
+.ctl input[type=number],.ctl input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:6px 8px;font-size:1rem;direction:ltr}
+.ctl select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:6px 8px;font-size:1rem}
+.ctl .unit{color:var(--mut);font-size:.85rem;white-space:nowrap}
+textarea{width:100%;min-height:110px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.results{margin-top:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:320px}
+th,td{padding:8px 10px;border-bottom:1px solid rgba(56,225,255,.16);text-align:start;vertical-align:top}
+th{color:var(--ice)}
+td.v{font-weight:800;color:var(--em);direction:ltr;text-align:end;white-space:nowrap;unicode-bidi:isolate}
+html[dir=ltr] td.v{text-align:right}
+.warnbox{margin-top:12px;display:grid;gap:8px}
+.warn{border:1px solid rgba(255,209,102,.55);background:rgba(255,209,102,.1);color:#ffe9b0;border-radius:12px;padding:10px 12px;font-weight:700}
+.warn.bad{border-color:rgba(255,107,107,.6);background:rgba(255,107,107,.1);color:#ffc4c4}
+.warn.ok{border-color:rgba(52,255,178,.5);background:rgba(52,255,178,.08);color:#c9ffe9}
+canvas.plot{width:100%;height:auto;display:block;background:rgba(4,10,26,.65);border:1px solid var(--line);border-radius:16px;direction:ltr}
+.figcap{color:var(--mut);font-size:.9rem;margin-top:6px}
+.eq{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(4,10,26,.6);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.filewrap{position:relative;display:inline-flex}
+.filewrap input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.filewrap input[type=file]:focus-visible+label{outline:3px solid var(--em);outline-offset:2px}
+#eventLog{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:220px;overflow:auto}
+#eventLog li{border:1px solid rgba(56,225,255,.18);border-radius:10px;padding:7px 10px;color:var(--mut);font-size:.92rem}
+#eventLog b{color:var(--ice)}
+footer{margin-top:44px;text-align:center;color:var(--mut)}
+footer .card{padding:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Sabouna AI */
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 28%,#ff9a9a,#f43f3f 45%,#b3001b 100%);box-shadow:0 12px 34px rgba(244,63,63,.5);cursor:pointer;z-index:60;padding:0}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;width:6px;height:8px;background:#141414;border-radius:50%;left:3.5px;top:4.5px}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:18px;width:min(380px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 120px));display:none;flex-direction:column;background:linear-gradient(180deg,#12244a,#0a1730);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:61;overflow:hidden}
+#sabPanel.open{display:flex}
+#sabHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:900}
+#sabHead button{background:none;border:none;color:var(--ink);font-size:1.3rem;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:12px 14px;overflow-y:auto;display:grid;gap:8px;flex:1}
+.msg{border-radius:14px;padding:9px 12px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(56,225,255,.12);justify-self:start}
+.msg.user{background:rgba(52,255,178,.18);justify-self:end}
+#sabQuick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#sabQuick button{border:1px solid var(--line);background:rgba(56,225,255,.08);color:var(--ink);border-radius:999px;padding:7px 11px;cursor:pointer;min-height:44px;font-size:.85rem}
+#sabForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#sabInput{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:8px 10px;font-size:1rem}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}.card{padding:14px}table{min-width:250px}footer a{display:inline-block;padding:8px 2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+label.ctl{display:block}label.ctl>span:first-child{display:block;font-weight:700;font-size:.92rem;margin-bottom:4px}
+canvas.plot{width:100%;height:auto;display:block;background:rgba(4,10,26,.45);border:1px solid var(--line);border-radius:14px;margin-top:14px}
+.tablewrap{overflow-x:auto}h3{margin:22px 0 8px}
+td.v{white-space:normal!important;overflow-wrap:anywhere}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:8px 4px}
+.filewrap:focus-within{outline:3px solid var(--em);outline-offset:2px}
+.howto{margin-top:16px}.howto ol{margin:8px 0;padding-inline-start:22px;color:var(--mut)}
+
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mz-spin{to{--mz-ang:360deg}}
+@keyframes mz-flow{to{background-position:200% 50%}}
+@keyframes mz-glowpulse{0%,100%{box-shadow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px rgba(0,0,0,.35),0 0 22px rgba(52,255,178,.10)}50%{box-shadow:0 0 0 1px rgba(138,125,255,.45),0 8px 32px rgba(0,0,0,.35),0 0 34px rgba(56,225,255,.28)}}
+@keyframes mz-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes mz-pulse-ic{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(56,225,255,.4))}50%{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(52,255,178,.85))}}
+@keyframes mz-shine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mz-kenburns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,1.5%)}}
+@keyframes mz-barflow{to{background-position:200% 0}}
+.mz-scene{position:relative;height:300px;max-width:1180px;margin:16px auto 8px;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 160% at 50% 0%,rgba(20,60,110,.55),rgba(4,10,26,.92) 65%);
+ border:1px solid rgba(56,225,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 44px rgba(56,225,255,.18),inset 0 0 60px rgba(138,125,255,.12)}
+.mz-scene::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mz-spin 6s linear infinite}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:12px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.16em;
+ font-size:.8rem;color:#c9f6ff;text-shadow:0 0 14px rgba(56,225,255,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:270px;margin-inline:10px}}
+h1{background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ animation:mz-flow 7s linear infinite;filter:drop-shadow(0 0 16px rgba(56,225,255,.35))}
+.card,.kpi,.tile,.panel,.stat,.glass{position:relative;overflow:hidden;animation:mz-glowpulse 4.5s ease-in-out infinite}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:1.2s}.card:nth-child(3n+1),.kpi:nth-child(3n+1){animation-delay:2.4s}
+.card::before,.kpi::before,.panel::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 5s linear infinite}
+.ic,svg.ic,.icon{animation:mz-float 3.6s ease-in-out infinite;transform-origin:center}
+.card .ic,.kpi .ic{animation:mz-pulse-ic 3s ease-in-out infinite}
+h2{position:relative}
+h2::after{content:"";display:block;height:3px;width:min(220px,60%);margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 4s linear infinite}
+button,.btn,.act{position:relative;overflow:hidden}
+button::after,.btn::after,.act::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:mz-shine 3.8s ease-in-out infinite}
+img{animation:mz-kenburns 14s ease-in-out infinite alternate}
+.mz-particles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;filter:saturate(1.7) brightness(1.6)}
+@media(prefers-reduced-motion:reduce){.mz-scene::before,h1,.card,.kpi,.tile,.panel,.stat,.glass,.ic,svg.ic,.icon,
+ h2::after,button::after,.btn::after,.act::after,img,.card::before,.kpi::before,.panel::before{animation:none!important}
+ .mz-particles{display:none}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="kicker">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 20</div>
+<h1 data-ar="مختبر هندسة الاتصالات والهوائيات" data-en="Telecommunications &amp; Antenna Engineering Lab">مختبر هندسة الاتصالات والهوائيات</h1>
+<p class="sub" data-ar="مختبر جامعي تفاعلي بحسابات حقيقية: ميزانية رابط فرايس وخسارة فضاء حر وضوضاء حرارية، هوائيات ثنائي/أحادي القطب وطبق مكافئ ورقعة ونمط إشعاع، تعديل وBER بقناة AWGN وسعة شانون، انتشار لوغاريتمي وهاتا وخفوت رايلي ودوبلر، خط نقل ومطابقة معاوقة، وانحدار قياسات RSSI من CSV — نماذج تقريبية موسومة وحدودها موثقة، بلا ادعاء قياسات حقيقية." data-en="An interactive university lab with real calculations: Friis link budget, free-space loss and thermal noise, dipole/monopole/parabolic/patch antennas and radiation pattern, modulation and AWGN BER with Shannon capacity, log-distance and Hata propagation, Rayleigh fading and Doppler, transmission-line impedance matching, and RSSI CSV regression — approximate models are labelled, limits documented, and no real measurements are claimed.">مختبر جامعي تفاعلي: ميزانية رابط وهوائيات وتعديل وBER وانتشار وخط نقل وقياسات RSSI — نماذج موسومة وحدود موثقة.</p>
+<p class="dev" data-ar="المطور مرتضى / Developer Mortada · Developer: MURTAZA" data-en="Developer Mortada / المطور مرتضى · Developer: MURTAZA">المطور مرتضى / Developer Mortada · Developer: MURTAZA</p>
+<nav class="top" aria-label="أقسام المختبر" data-ar-label="أقسام المختبر" data-en-label="Lab sections">
+<a class="btn" href="#dashboard" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a class="btn" href="#link" data-ar="ميزانية الرابط" data-en="Link budget">ميزانية الرابط</a>
+<a class="btn" href="#antenna" data-ar="الهوائيات" data-en="Antennas">الهوائيات</a>
+<a class="btn" href="#modulation" data-ar="التعديل وBER" data-en="Modulation &amp; BER">التعديل وBER</a>
+<a class="btn" href="#channel" data-ar="القناة والانتشار" data-en="Channel &amp; propagation">القناة والانتشار</a>
+<a class="btn" href="#tline" data-ar="خط النقل" data-en="Transmission line">خط النقل</a>
+<a class="btn" href="#data" data-ar="بيانات CSV" data-en="CSV data">بيانات CSV</a>
+<a class="btn" href="#theory" data-ar="النظرية والحدود" data-en="Theory &amp; limits">النظرية والحدود</a>
+<a class="btn" href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة" data-en="Unified platform">المنصة الموحدة</a>
+</nav>
+<div class="langbar" role="group" aria-label="اللغة" data-ar-label="اللغة" data-en-label="Language">
+<button type="button" class="act" id="langAr" aria-pressed="true">العربية</button>
+<button type="button" class="act" id="langEn" aria-pressed="false">English</button>
+</div>
+</header>
+
+<section id="dashboard">
+<h2 data-ar="لوحة التحكم الحية" data-en="Live dashboard">لوحة التحكم الحية</h2>
+<p class="lead" data-ar="14 مؤشراً محسوباً لحظياً من وحدات الرابط والهوائيات والتعديل والقناة وخط النقل أدناه — غيّر أي قيمة وستتحدث اللوحة والرسوم فوراً. لا أرقام زينة." data-en="14 indicators computed live from the link, antenna, modulation, channel and transmission-line modules below — change any value and the dashboard and charts update instantly. No decorative numbers.">14 مؤشراً محسوباً لحظياً — غيّر أي قيمة وستتحدث اللوحة فوراً.</p>
+<div class="kpis" id="kpis"></div>
+<div class="card howto">
+<h3 data-ar="طريقة الاستخدام" data-en="How to use">طريقة الاستخدام</h3>
+<ol>
+<li data-ar="ابدأ من لوحة التحكم: 14 مؤشراً حياً من الوحدات الخمس الأولى (وحدة CSV منفصلة). الوحدات مستقلة: لكل وحدة ترددها ومسافتها الخاصة." data-en="Start at the dashboard: 14 live indicators from the first five modules (CSV module is separate). Modules are independent: each has its own frequency and distance.">ابدأ من لوحة التحكم: 14 مؤشراً حياً.</li>
+<li data-ar="غيّر قدرة الإرسال والتردد والمسافة وراقب القدرة المستلمة وهامش الرابط وأقصى مدى." data-en="Change transmit power, frequency and distance; watch received power, link margin and maximum range.">غيّر قدرة الإرسال والتردد والمسافة.</li>
+<li data-ar="جرّب قطر الطبق وكفاءته وزاوية الاستقطاب وراقب الكسب وعرض الحزمة ونمط الإشعاع." data-en="Try dish diameter, efficiency and polarization angle; watch gain, beamwidth and the radiation pattern.">جرّب قطر الطبق وزاوية الاستقطاب.</li>
+<li data-ar="بدّل التعديل بين BPSK و64-QAM وراقب BER وEb/N0 المطلوب وسعة شانون." data-en="Switch modulation from BPSK to 64-QAM; watch BER, required Eb/N0 and Shannon capacity.">بدّل التعديل وراقب BER وشانون.</li>
+<li data-ar="حرّك معامل الانتشار وسرعة الحركة واحتمال انقطاع رايلي، ثم طابِق معاوقة الحمل لخفض VSWR." data-en="Move the path-loss exponent, mobility speed and Rayleigh outage, then match the load impedance to lower VSWR.">حرّك الانتشار والدوبلر وطابِق الحمل.</li>
+<li data-ar="استورد CSV قياسات RSSI مقابل مسافة لاستخراج أسّ خسارة المسار، وصدّر CSV/JSON، واسأل صابونة AI عن بياناتك الحية." data-en="Import an RSSI-versus-distance CSV to extract the path-loss exponent, export CSV/JSON, and ask Sabouna AI about your live data.">استورد CSV وصدّر النتائج واسأل صابونة AI.</li>
+</ol>
+<div class="btnrow">
+<button type="button" class="act primary" id="exportCsv" data-ar="تصدير النتائج CSV" data-en="Export results CSV">تصدير النتائج CSV</button>
+<button type="button" class="act" id="exportJson" data-ar="تصدير النتائج JSON" data-en="Export results JSON">تصدير النتائج JSON</button>
+</div>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3>
+<ul id="eventLog" aria-live="polite"></ul>
+</div>
+</section>
+
+<section id="link">
+<h2 data-ar="١ — ميزانية رابط فرايس" data-en="1 — Friis link budget">١ — ميزانية رابط فرايس</h2>
+<p class="lead" data-ar="خسارة فضاء حر FSPL=20·log10(4πdf/c)، قدرة مشعة مكافئة EIRP، قدرة مستلمة، ضوضاء حرارية kTB مع معامل ضوضاء، نسبة إشارة لضوضاء، هامش رابط فوق الحساسية، وأقصى مدى بعكس معادلة FSPL. نموذج فضاء حر مثالي — لا عوائق ولا تعدد مسارات." data-en="Free-space path loss FSPL=20·log10(4πdf/c), EIRP, received power, thermal noise kTB with noise figure, SNR, link margin above sensitivity, and maximum range by inverting FSPL. Ideal free-space model — no obstacles or multipath.">ميزانية رابط فرايس كاملة بنموذج فضاء حر مثالي.</p>
+<div class="card">
+<div class="controls" id="linkCtl"></div>
+<div class="results" id="linkOut"></div>
+<div class="warnbox" role="status" id="linkWarn"></div>
+<canvas class="plot" id="linkCanvas" width="1100" height="520" role="img" aria-label="القدرة المستلمة مقابل المسافة" data-ar-label="القدرة المستلمة مقابل المسافة مع خط الحساسية ونقطة التشغيل" data-en-label="Received power versus distance with sensitivity line and operating point"></canvas>
+<p class="figcap" data-ar="القدرة المستلمة مقابل المسافة (لوغاريتمي) مع خط حساسية المستقبل؛ تقاطعهما هو أقصى مدى." data-en="Received power versus distance (log scale) with the receiver sensitivity line; their crossing is the maximum range.">القدرة المستلمة مقابل المسافة وخط الحساسية.</p>
+</div>
+</section>
+
+<section id="antenna">
+<h2 data-ar="٢ — الهوائيات ونمط الإشعاع" data-en="2 — Antennas &amp; radiation pattern">٢ — الهوائيات ونمط الإشعاع</h2>
+<p class="lead" data-ar="طول موجة وأطوال ثنائي قطب نصف موجة وأحادي ربع موجة (معامل تقصير تقريبي موسوم، كسب مرجعي موسوم)، كسب طبق مكافئ G=η(πD/λ)² وعرض حزمة تقريبي موسوم، أبعاد رقعة ميكروستريب تقريبية موسومة، فتحة فعالة Ae=Gλ²/4π، خسارة عدم تطابق استقطاب cos²θ، ونمط إشعاع ثنائي قطب قصير/نصف موجة." data-en="Wavelength, half-wave dipole and quarter-wave monopole lengths (labelled approximate shortening factor and reference gains), parabolic dish gain G=η(πD/λ)² with labelled approximate beamwidth, labelled approximate microstrip patch dimensions, effective aperture Ae=Gλ²/4π, polarization mismatch loss cos²θ, and short/half-wave dipole radiation patterns.">هوائيات ونمط إشعاع بنماذج موسومة.</p>
+<div class="card">
+<div class="controls" id="antCtl"></div>
+<div class="results" id="antOut"></div>
+<div class="warnbox" role="status" id="antWarn"></div>
+<canvas class="plot" id="antCanvas" width="1100" height="560" role="img" aria-label="نمط إشعاع قطبي" data-ar-label="نمط إشعاع قطبي لثنائي قطب قصير ونصف موجة" data-en-label="Polar radiation pattern of short and half-wave dipoles"></canvas>
+<p class="figcap" data-ar="نمط إشعاع قطبي مطبّع: ثنائي قصير sinθ ونصف موجة cos((π/2)cosθ)/sinθ — صفر على محور الهوائي وقمة عمودياً عليه." data-en="Normalised polar pattern: short dipole sinθ and half-wave cos((π/2)cosθ)/sinθ — null along the antenna axis, peak broadside.">نمط إشعاع قطبي مطبّع.</p>
+</div>
+</section>
+
+<section id="modulation">
+<h2 data-ar="٣ — التعديل وBER وسعة شانون" data-en="3 — Modulation, BER &amp; Shannon capacity">٣ — التعديل وBER وسعة شانون</h2>
+<p class="lead" data-ar="معدل خطأ بت بقناة AWGN لتعديلات BPSK/QPSK/16-QAM/64-QAM بصيغ erfc تقريبية موسومة (ترميز غراي، بلا ترميز قناة)، Eb/N0 المطلوب لBER هدف بالتنصيف، كفاءة طيفية، سعة شانون C=B·log2(1+SNR) وحد شانون لـEb/N0." data-en="Bit error rate over AWGN for BPSK/QPSK/16-QAM/64-QAM using labelled approximate erfc formulas (Gray mapping, no channel coding), required Eb/N0 for a target BER by bisection, spectral efficiency, Shannon capacity C=B·log2(1+SNR) and the Shannon Eb/N0 limit.">BER بقناة AWGN وسعة شانون بصيغ موسومة.</p>
+<div class="card">
+<div class="controls" id="modCtl"></div>
+<div class="results" id="modOut"></div>
+<div class="warnbox" role="status" id="modWarn"></div>
+<canvas class="plot" id="modCanvas" width="1100" height="520" role="img" aria-label="منحنيات BER" data-ar-label="منحنيات معدل خطأ البت مقابل Eb/N0 لأربعة تعديلات" data-en-label="BER curves versus Eb/N0 for four modulations"></canvas>
+<p class="figcap" data-ar="منحنيات BER مقابل Eb/N0 (لوغاريتمي) مع نقطة التشغيل وهدف BER." data-en="BER versus Eb/N0 curves (log scale) with the operating point and BER target.">منحنيات BER مقابل Eb/N0.</p>
+</div>
+</section>
+
+<section id="channel">
+<h2 data-ar="٤ — القناة والانتشار والخفوت" data-en="4 — Channel, propagation &amp; fading">٤ — القناة والانتشار والخفوت</h2>
+<p class="lead" data-ar="خسارة مسار لوغاريتمية المسافة، نموذج هاتا الحضري التجريبي بحدود صلاحية موسومة وتحذير خارجها، احتمال انقطاع خفوت رايلي P=1−exp(−γth/γavg)، إزاحة دوبلر fd=v/λ وزمن تماسك تقريبي موسوم." data-en="Log-distance path loss, the empirical urban Hata model with labelled validity ranges and out-of-range warnings, Rayleigh fading outage P=1−exp(−γth/γavg), Doppler shift fd=v/λ and labelled approximate coherence time.">انتشار وهاتا ورايلي ودوبلر بحدود موسومة.</p>
+<div class="card">
+<div class="controls" id="chCtl"></div>
+<div class="results" id="chOut"></div>
+<div class="warnbox" role="status" id="chWarn"></div>
+<canvas class="plot" id="chCanvas" width="1100" height="520" role="img" aria-label="خسارة المسار مقابل المسافة" data-ar-label="خسارة المسار اللوغاريتمية وهاتا مقابل المسافة" data-en-label="Log-distance and Hata path loss versus distance"></canvas>
+<p class="figcap" data-ar="خسارة المسار مقابل المسافة: النموذج اللوغاريتمي وهاتا الحضري (داخل حدود صلاحيته فقط يُوثق به)." data-en="Path loss versus distance: log-distance model and urban Hata (trustworthy only inside its validity range).">خسارة المسار مقابل المسافة.</p>
+</div>
+</section>
+
+<section id="tline">
+<h2 data-ar="٥ — خط النقل ومطابقة المعاوقة" data-en="5 — Transmission line &amp; matching">٥ — خط النقل ومطابقة المعاوقة</h2>
+<p class="lead" data-ar="معامل انعكاس مركّب Γ=(ZL−Z0)/(ZL+Z0)، نسبة موجة واقفة VSWR، خسارة عدم تطابق، قدرة منعكسة ومقبولة، ومعاوقة دخل خط بلا فقد بطول كهربائي معطى. خط مثالي بلا فقد — لا تشتت ولا فقد موصل/عازل." data-en="Complex reflection coefficient Γ=(ZL−Z0)/(ZL+Z0), VSWR, mismatch loss, reflected and accepted power, and lossless-line input impedance for a given electrical length. Ideal lossless line — no dispersion or conductor/dielectric loss.">معامل انعكاس وVSWR ومطابقة بخط مثالي بلا فقد.</p>
+<div class="card">
+<div class="controls" id="tlCtl"></div>
+<div class="results" id="tlOut"></div>
+<div class="warnbox" role="status" id="tlWarn"></div>
+<canvas class="plot" id="tlCanvas" width="1100" height="520" role="img" aria-label="VSWR مقابل مقاومة الحمل" data-ar-label="نسبة الموجة الواقفة مقابل مقاومة الحمل مع نقطة التشغيل" data-en-label="VSWR versus load resistance with operating point"></canvas>
+<p class="figcap" data-ar="VSWR مقابل مقاومة الحمل (لوغاريتمي، مفاعلة ثابتة) — القاع عند RL=√(Z0²+XL²) للمفاعلة الثابتة، والمطابقة التامة ZL=Z0 تعطي VSWR=1." data-en="VSWR versus load resistance (log scale, fixed reactance) — minimum at RL=√(Z0²+XL²) for fixed reactance; a perfect match ZL=Z0 gives VSWR=1.">VSWR مقابل مقاومة الحمل.</p>
+</div>
+</section>
+
+<section id="data">
+<h2 data-ar="٦ — قياسات RSSI من CSV" data-en="6 — RSSI measurements from CSV">٦ — قياسات RSSI من CSV</h2>
+<p class="lead" data-ar="استورد CSV بأعمدة distance_m,rssi_dbm: انحدار خطي لـRSSI مقابل log10(d) يستخرج أسّ خسارة المسار n وقدرة مرجعية عند 1م وRMSE وR²، مع عدّ الصفوف الفاسدة المرفوضة. العيّنة الجاهزة اصطناعية موسومة." data-en="Import a CSV with distance_m,rssi_dbm columns: linear regression of RSSI versus log10(d) extracts path-loss exponent n, reference power at 1 m, RMSE and R², counting rejected bad rows. The built-in sample is labelled synthetic.">انحدار RSSI لاستخراج أسّ خسارة المسار.</p>
+<div class="card">
+<label for="csvText" data-ar="نص CSV (distance_m,rssi_dbm)" data-en="CSV text (distance_m,rssi_dbm)">نص CSV (distance_m,rssi_dbm)</label>
+<textarea id="csvText" rows="7" spellcheck="false"></textarea>
+<div class="btnrow">
+<button type="button" class="act primary" id="csvRun" data-ar="تحليل CSV" data-en="Analyse CSV">تحليل CSV</button>
+<button type="button" class="act" id="csvSample" data-ar="عيّنة اصطناعية موسومة" data-en="Labelled synthetic sample">عيّنة اصطناعية موسومة</button>
+<span class="filewrap"><input type="file" id="csvFile" accept=".csv,text/csv,text/plain" aria-label="CSV file"><label class="act" for="csvFile" data-ar="رفع ملف CSV" data-en="Upload CSV file">رفع ملف CSV</label></span>
+</div>
+<div class="results" id="csvOut"></div>
+<div class="warnbox" role="status" id="csvWarn"></div>
+<canvas class="plot" id="csvCanvas" width="1100" height="520" role="img" aria-label="RSSI مقابل المسافة" data-ar-label="قياسات RSSI مقابل المسافة مع خط الانحدار" data-en-label="RSSI measurements versus distance with regression line"></canvas>
+<p class="figcap" data-ar="قياسات RSSI مقابل log10(المسافة) مع خط الانحدار المستخرج." data-en="RSSI measurements versus log10(distance) with the fitted regression line.">RSSI مقابل المسافة وخط الانحدار.</p>
+</div>
+</section>
+
+<section id="theory">
+<h2 data-ar="النظرية والمراجع وحدود النموذج" data-en="Theory, references &amp; model limits">النظرية والمراجع وحدود النموذج</h2>
+<div class="card">
+<div class="eq">FSPL = 20·log10(4π·d·f/c)        EIRP = Pt + Gt        Pr = EIRP + Gr − FSPL − Lmisc
+N = k·T·B·F   (k = 1.380649e-23 J/K)        SNR = Pr − N        margin = Pr − sensitivity
+λ = c/f        Gdish = η·(π·D/λ)²        Ae = G·λ²/(4π)        Lpol = −10·log10(cos²θ)
+BER_BPSK = ½·erfc(√(Eb/N0))        C = B·log2(1+SNR)        (Eb/N0)min = (2^η − 1)/η
+PL(d) = PL(d0) + 10·n·log10(d/d0)        Pout = 1 − exp(−γth/γavg)        fd = v/λ
+Γ = (ZL − Z0)/(ZL + Z0)        VSWR = (1+|Γ|)/(1−|Γ|)        Zin = Z0·(ZL + jZ0·tanβl)/(Z0 + jZL·tanβl)
+RSSI(d) = A − 10·n·log10(d/1m)   →   linear regression in log10(d)</div>
+<p data-ar="مراجع: Friis (1946) معادلة الإرسال؛ Balanis, Antenna Theory؛ Rappaport, Wireless Communications؛ Proakis &amp; Salehi, Digital Communications؛ Shannon (1948)؛ Okumura (1968) / Hata (1980) نموذج حضري تجريبي؛ Pozar, Microwave Engineering. حدود: فضاء حر مثالي بلا عوائق/انعكاسات؛ كسبا ثنائي/أحادي القطب قيم مرجعية نظرية (2.15/5.15 dBi) لا قياس؛ عرض حزمة الطبق تقريب 70λ/D يعتمد على التضييق؛ أبعاد الرقعة صيغ تجريبية تقريبية؛ BER صيغ erfc تقريبية لقناة AWGN بلا ترميز ولا خفوت؛ هاتا صالح تقريباً f=150–1500MHz وhb=30–200m وhm=1–10m وd=1–20km مدينة صغيرة/متوسطة؛ زمن التماسك تقريب كلارك 0.423/fd؛ خط النقل بلا فقد. تعليمي فقط — ليس تصميم رابط معتمد ولا قياسات حقيقية؛ القياس الوحيد هو CSV الذي تستورده أنت، والعيّنة الجاهزة اصطناعية موسومة." data-en="References: Friis (1946) transmission formula; Balanis, Antenna Theory; Rappaport, Wireless Communications; Proakis &amp; Salehi, Digital Communications; Shannon (1948); Okumura (1968) / Hata (1980) empirical urban model; Pozar, Microwave Engineering. Limits: ideal free space, no obstacles/reflections; dipole/monopole gains are theoretical reference values (2.15/5.15 dBi), not measurements; dish beamwidth 70λ/D depends on taper; patch dimensions are approximate empirical formulas; BER uses approximate erfc formulas for uncoded AWGN, no fading; Hata is roughly valid for f=150–1500 MHz, hb=30–200 m, hm=1–10 m, d=1–20 km, small/medium city; coherence time is the Clarke approximation 0.423/fd; the line is lossless. Teaching only — not a certified link design and not real measurements; the only measurement is a CSV you import, and the built-in sample is labelled synthetic.">مراجع وحدود موثقة: فرايس وبالانيس ورابابورت وبروكيس وشانون وهاتا وبوزار — نماذج تقريبية موسومة، تعليمي فقط.</p>
+</div>
+</section>
+
+<footer>
+<div class="card">
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 20</p>
+<p><a href="https://murtaza-omr.github.io/lab-telecom-antennas/" data-ar="المعاينة الحية" data-en="Live preview">المعاينة الحية</a> · <a href="https://github.com/Murtaza-omr/lab-telecom-antennas" data-ar="المستودع" data-en="Repository">المستودع</a> · <a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة" data-en="Unified platform">المنصة الموحدة</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a></p>
+<p><span data-ar="للتواصل:" data-en="Contact:">للتواصل:</span> <a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> · <a href="tel:+17633422732" dir="ltr">+17633422732</a> · <a href="tel:+447576061496" dir="ltr">+447576061496</a></p>
+</div>
+</footer>
+</div>
+
+<button type="button" id="sabBtn" aria-label="صابونة AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="صابونة AI">
+<div id="sabHead"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button type="button" id="sabClose" aria-label="إغلاق">×</button></div>
+<div id="sabMsgs" aria-live="polite"></div>
+<div id="sabQuick"></div>
+<form id="sabForm"><input id="sabInput" type="text" autocomplete="off" aria-label="سؤالك"><button type="submit" class="act primary" id="sabSend" data-ar="إرسال" data-en="Send">إرسال</button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let lang="ar";
+const C=299792458, KB=1.380649e-23;
+const T={
+ ar:{invalid:"قيمة خارج الحدود صُححت إلى الحد المسموح",marginBad:"هامش الرابط سالب: القدرة المستلمة دون الحساسية — الرابط لا يغلق.",marginLow:"هامش رابط منخفض (<10 dB): خطر انقطاع مع أي خفوت.",marginOk:"الرابط يغلق بهامش جيد.",polNull:"استقطاب متعامد تقريباً: خسارة مثالية لا نهائية (عُرضت ≥60 dB).",dishSmall:"قطر الطبق أصغر من طول الموجة تقريباً: صيغة الكسب غير موثوقة.",berHigh:"BER مرتفع (>1e-2): ارفع Eb/N0 أو خفّض رتبة التعديل.",shannonOver:"الكفاءة الطيفية المطلوبة فوق حد شانون عند SNR الحالي: غير قابلة للتحقيق نظرياً.",hataOut:"مدخلات هاتا خارج حدود الصلاحية الموسومة (f 150–1500MHz، hb 30–200m، hm 1–10m، d 1–20km): النتيجة استقراء غير موثوق.",outageHigh:"احتمال انقطاع رايلي مرتفع (>10٪): زد هامش الخفوت.",vswrHigh:"VSWR مرتفع (>3): قدرة منعكسة كبيرة — طابِق الحمل.",vswrOk:"مطابقة جيدة (VSWR ≤ 1.5).",patchBad:"أبعاد الرقعة خارج صلاحية الصيغة التقريبية (h يجب أن تكون ≪ λ): الطول غير فيزيائي — لا تستخدمه.",beamBad:"عرض الحزمة المحسوب >360°: صيغة 70λ/D غير صالحة عندما D ليست ≫ λ.",nearField:"المسافة في المجال القريب تقريباً (FSPL سالبة): معادلة فرايس للمجال البعيد لا تنطبق.",csvFew:"يلزم صفان صالحان على الأقل بمسافتين مختلفتين للانحدار.",csvBad:"صفوف فاسدة رُفضت",csvSynth:"هذه عيّنة اصطناعية موسومة للتجربة — ليست قياسات حقيقية.",exported:"صُدّرت النتائج",csvDone:"حُلّل CSV",sampleLoaded:"حُمّلت العيّنة الاصطناعية الموسومة",thinking:"صابونة تفكر…",unavail:"خدمة صابونة غير متاحة حالياً — جرّب بعد قليل. أسئلة بيانات المختبر أجيب عنها محلياً فوراً.",hello:"مرحباً! أنا صابونة AI. اسألني عن ميزانية الرابط أو الهوائيات أو BER أو الانتشار أو خط النقل أو بياناتك الحية.",q1:"ما هامش الرابط الحالي؟",q2:"اشرح BER وشانون",q3:"كيف أستخدم المختبر؟",q4:"ما VSWR الحالي؟"},
+ en:{invalid:"Out-of-range value clamped to the allowed limit",marginBad:"Negative link margin: received power is below sensitivity — the link does not close.",marginLow:"Low link margin (<10 dB): outage risk with any fading.",marginOk:"The link closes with a good margin.",polNull:"Near-orthogonal polarization: ideal loss is infinite (shown as ≥60 dB).",dishSmall:"Dish diameter is about a wavelength or less: gain formula unreliable.",berHigh:"High BER (>1e-2): raise Eb/N0 or lower the modulation order.",shannonOver:"Required spectral efficiency exceeds the Shannon limit at the current SNR: theoretically impossible.",hataOut:"Hata inputs outside the labelled validity range (f 150–1500 MHz, hb 30–200 m, hm 1–10 m, d 1–20 km): result is an unreliable extrapolation.",outageHigh:"High Rayleigh outage probability (>10%): add fading margin.",vswrHigh:"High VSWR (>3): large reflected power — match the load.",vswrOk:"Good match (VSWR ≤ 1.5).",patchBad:"Patch dimensions outside the approximate formula validity (h must be ≪ λ): length is unphysical — do not use it.",beamBad:"Computed beamwidth >360°: the 70λ/D formula is invalid when D is not ≫ λ.",nearField:"Distance is in the near field (negative FSPL): the Friis far-field formula does not apply.",csvFew:"At least two valid rows with different distances are needed for regression.",csvBad:"bad rows rejected",csvSynth:"This is a labelled synthetic sample for practice — not real measurements.",exported:"Results exported",csvDone:"CSV analysed",sampleLoaded:"Labelled synthetic sample loaded",thinking:"Sabouna is thinking…",unavail:"The Sabouna service is currently unavailable — try again shortly. Lab-data questions I answer locally at once.",hello:"Hello! I am Sabouna AI. Ask me about the link budget, antennas, BER, propagation, the transmission line, or your live data.",q1:"What is the current link margin?",q2:"Explain BER and Shannon",q3:"How do I use this lab?",q4:"What is the current VSWR?"}
+};
+const CTL={
+ link:[
+  ["pt","قدرة الإرسال Pt","Transmit power Pt","dBm",23,-30,60,0.5],
+  ["gt","كسب هوائي الإرسال Gt","TX antenna gain Gt","dBi",14,-10,60,0.5],
+  ["gr","كسب هوائي الاستقبال Gr","RX antenna gain Gr","dBi",14,-10,60,0.5],
+  ["freq","التردد","Frequency","GHz",2.4,0.01,300,0.01],
+  ["dist","المسافة","Distance","km",5,0.001,100000,0.1],
+  ["lmisc","خسائر إضافية (كابل/جو/محاذاة)","Misc losses (cable/atm/pointing)","dB",3,0,60,0.5],
+  ["bw","عرض النطاق B","Bandwidth B","MHz",20,0.001,10000,1],
+  ["nf","معامل الضوضاء NF","Noise figure NF","dB",5,0,30,0.5],
+  ["temp","حرارة مرجعية T (قبل NF)","Reference temperature T (before NF)","K",290,1,2000,5],
+  ["sens","حساسية المستقبل","Receiver sensitivity","dBm",-90,-160,-20,1]],
+ ant:[
+  ["afreq","تردد الهوائي","Antenna frequency","GHz",2.4,0.01,300,0.01],
+  ["short","معامل تقصير تقريبي (موسوم)","Shortening factor, approx. (labelled)","×",0.95,0.5,1,0.01],
+  ["dishD","قطر الطبق D","Dish diameter D","m",0.6,0.01,100,0.05],
+  ["eta","كفاءة الطبق η","Dish efficiency η","×",0.65,0.05,1,0.01],
+  ["gainIn","كسب لفتحة فعالة","Gain for effective aperture","dBi",14,-10,70,0.5],
+  ["pol","زاوية عدم تطابق الاستقطاب θ","Polarization mismatch angle θ","°",30,0,90,1],
+  ["er","سماحية رقعة εr","Patch permittivity εr","×",4.4,1,30,0.1],
+  ["ph","سمك ركيزة الرقعة h","Patch substrate thickness h","mm",1.6,0.1,20,0.1]],
+ mod:[
+  ["ebn0","Eb/N0 للتشغيل","Operating Eb/N0","dB",8,-5,30,0.5],
+  ["target","هدف BER (أسّ عشري: -6 = 1e-6)","BER target (exponent: -6 = 1e-6)","log10",-6,-12,-1,1],
+  ["coderate","معدل ترميز للكفاءة الطيفية فقط — بلا كسب ترميز في BER","Code rate for spectral efficiency only — no coding gain in BER","×",0.75,0.1,1,0.05],
+  ["mbw","عرض نطاق القناة","Channel bandwidth","MHz",20,0.001,10000,1],
+  ["snr","SNR للقناة (شانون)","Channel SNR (Shannon)","dB",15,-10,60,0.5]],
+ ch:[
+  ["pl0","خسارة مرجعية عند d0","Reference loss at d0","dB",40,0,150,1],
+  ["d0","مسافة مرجعية d0","Reference distance d0","m",1,0.1,1000,0.5],
+  ["nexp","أسّ خسارة المسار n","Path-loss exponent n","×",3,1,8,0.1],
+  ["cdist","المسافة","Distance","m",500,1,100000,10],
+  ["hf","تردد هاتا","Hata frequency","MHz",900,1,10000,10],
+  ["hb","ارتفاع محطة القاعدة hb","Base height hb","m",50,1,500,1],
+  ["hm","ارتفاع المحمول hm","Mobile height hm","m",1.5,0.1,50,0.1],
+  ["hd","مسافة هاتا","Hata distance","km",5,0.1,100,0.5],
+  ["gth","عتبة انقطاع γth","Outage threshold γth","dB",10,-20,60,0.5],
+  ["gavg","متوسط SNR γavg","Average SNR γavg","dB",20,-20,80,0.5],
+  ["vel","سرعة الحركة","Mobility speed","km/h",60,0,2000,5],
+  ["dfreq","تردد دوبلر الحامل","Doppler carrier frequency","GHz",2.4,0.01,300,0.01]],
+ tl:[
+  ["z0","معاوقة مميزة Z0","Characteristic impedance Z0","Ω",50,1,1000,1],
+  ["rl","مقاومة الحمل RL","Load resistance RL","Ω",75,0,10000,1],
+  ["xl","مفاعلة الحمل XL","Load reactance XL","Ω",25,-10000,10000,1],
+  ["len","طول الخط الكهربائي","Electrical line length","λ",0.25,0,100,0.01],
+  ["pinc","قدرة واردة","Incident power","W",10,0,100000,1]]
+};
+const MODS=["BPSK","QPSK","16-QAM","64-QAM"];
+let modSel="16-QAM", R=null, csvRes=null, csvSynthetic=false, sampleText="", csvDirty=false;
+function fmt(x,d){if(x===null||x===undefined||!isFinite(x))return "—";if(x!==0&&(Math.abs(x)>=1e6||Math.abs(x)<0.01))return x.toExponential(3);return x.toFixed(d===undefined?2:d);}
+function erfc(x){const ax=Math.abs(x);if(ax>6){const v=Math.exp(-x*x)/(ax*Math.sqrt(Math.PI))*(1-1/(2*x*x)+3/(4*x*x*x*x));return x<0?2-v:v;}const t=1/(1+0.3275911*ax);const v=((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x<0?2-v:v;}
+function ber(mod,ebn0db){const g=Math.pow(10,ebn0db/10);
+ if(mod==="BPSK"||mod==="QPSK")return 0.5*erfc(Math.sqrt(g));
+ if(mod==="16-QAM")return 0.375*erfc(Math.sqrt(0.4*g));
+ return (7/24)*erfc(Math.sqrt(g/7));}
+function reqEbn0(mod,target){let lo=-10,hi=40;for(let i=0;i<80;i++){const mid=(lo+hi)/2;if(ber(mod,mid)>target)lo=mid;else hi=mid;}return (lo+hi)/2;}
+function bitsPerSym(m){return m==="BPSK"?1:m==="QPSK"?2:m==="16-QAM"?4:6;}
+function buildCtl(key,host){host.innerHTML=CTL[key].map(c=>'<label class="ctl"><span data-ar="'+c[1]+'" data-en="'+c[2]+'">'+c[1]+'</span><span class="row"><input type="number" id="in_'+c[0]+'" value="'+c[4]+'" min="'+c[5]+'" max="'+c[6]+'" step="'+c[7]+'" inputmode="decimal" aria-label="'+c[2]+'" data-ar-label="'+c[1]+'" data-en-label="'+c[2]+'"><span class="unit">'+c[3]+'</span></span></label>').join("");
+ CTL[key].forEach(c=>{$("in_"+c[0]).addEventListener("input",compute);});}
+function val(id){const c=Object.values(CTL).flat().find(x=>x[0]===id);let v=parseFloat($("in_"+id).value);const bad0=!isFinite(v)||v<c[5]||v>c[6];$("in_"+id).setAttribute("aria-invalid",bad0?"true":"false");
+ if(!isFinite(v))return{ v:c[4],bad:true};
+ if(v<c[5])return{v:c[5],bad:true};if(v>c[6])return{v:c[6],bad:true};return{v:v,bad:false};}
+function table(rows){return '<div class="tablewrap"><table><tbody>'+rows.map(r=>'<tr><th scope="row" data-ar="'+r[0]+'" data-en="'+r[1]+'">'+(lang==="ar"?r[0]:r[1])+'</th><td class="v">'+r[2]+'</td></tr>').join("")+"</tbody></table></div>";}
+function warns(host,list){host.innerHTML=list.map(w=>'<div class="warn '+(w[1]||"")+'">'+w[0]+"</div>").join("");}
+function logEv(ar,en){const li=document.createElement("li");li.dataset.ar=ar;li.dataset.en=en;li.dataset.time=new Date().toLocaleTimeString();li.innerHTML="<b>"+li.dataset.time+"</b> "+(lang==="ar"?ar:en);const ul=$("eventLog");ul.prepend(li);while(ul.children.length>12)ul.lastChild.remove();}
+function axes(ctx,W,H,xlab,ylab){ctx.strokeStyle="rgba(56,225,255,.35)";ctx.fillStyle="#9db8d8";ctx.font="13px system-ui";ctx.beginPath();ctx.moveTo(70,20);ctx.lineTo(70,H-50);ctx.lineTo(W-30,H-50);ctx.stroke();ctx.fillText(xlab,W/2-60,H-14);ctx.save();ctx.translate(18,H/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylab,-50,0);ctx.restore();}
+function plot(id,series,xmin,xmax,ymin,ymax,xlab,ylab,point,hline,legend){
+ const cv=$(id),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);axes(ctx,W,H,xlab,ylab);
+ const X=x=>70+(x-xmin)/(xmax-xmin)*(W-110),Y=y=>H-50-(y-ymin)/(ymax-ymin)*(H-80);
+ ctx.fillStyle="#9db8d8";ctx.font="12px system-ui";
+ for(let i=0;i<=4;i++){const xv=xmin+(xmax-xmin)*i/4,yv=ymin+(ymax-ymin)*i/4;ctx.fillText(fmt(xv,1),X(xv)-12,H-32);ctx.fillText(fmt(yv,1),8,Y(yv)+4);}
+ if(hline!==undefined&&hline>=ymin&&hline<=ymax){ctx.strokeStyle="#ffd166";ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(X(xmin),Y(hline));ctx.lineTo(X(xmax),Y(hline));ctx.stroke();ctx.setLineDash([]);}
+ series.forEach(s=>{ctx.strokeStyle=s.c;ctx.lineWidth=3;ctx.beginPath();let started=false;
+  for(let i=0;i<=160;i++){const x=xmin+(xmax-xmin)*i/160;let y=s.f(x);if(!isFinite(y))continue;y=Math.max(ymin,Math.min(ymax,y));const px=X(x),py=Y(y);if(!started){ctx.moveTo(px,py);started=true;}else ctx.lineTo(px,py);}ctx.stroke();});
+ if(legend){ctx.font="14px system-ui";legend.forEach((L,k)=>{ctx.fillStyle=L[1];ctx.fillText(L[0],84,34+k*20);});}
+ if(point){ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(X(Math.max(xmin,Math.min(xmax,point[0]))),Y(Math.max(ymin,Math.min(ymax,point[1]))),7,0,6.283);ctx.fill();}
+}
+function compute(){
+ const bad=[];
+ const g=id=>{const r=val(id);if(r.bad)bad.push(id);return r.v;};
+ // 1 link
+ const pt=g("pt"),gt=g("gt"),gr=g("gr"),freq=g("freq"),dist=g("dist"),lmisc=g("lmisc"),bw=g("bw"),nf=g("nf"),temp=g("temp"),sens=g("sens");
+ const fHz=freq*1e9,dM=dist*1000;
+ const fspl=20*Math.log10(4*Math.PI*dM*fHz/C),eirp=pt+gt,pr=eirp+gr-fspl-lmisc;
+ const noise=10*Math.log10(KB*temp*bw*1e6)+30+nf,snr=pr-noise,margin=pr-sens;
+ const fsplMax=eirp+gr-lmisc-sens,maxRangeKm=(C/(4*Math.PI*fHz))*Math.pow(10,fsplMax/20)/1000;
+ const cnReq=margin; // margin over sensitivity; C/N = snr
+ // 2 antenna
+ const afreq=g("afreq"),short=g("short"),dishD=g("dishD"),eta=g("eta"),gainIn=g("gainIn"),pol=g("pol"),er=g("er"),ph=g("ph");
+ const lam=C/(afreq*1e9),dipole=short*lam/2,monopole=short*lam/4;
+ const dishGlin=eta*Math.pow(Math.PI*dishD/lam,2),dishG=10*Math.log10(dishGlin);
+ const beam=70*lam/dishD,ae=Math.pow(10,gainIn/10)*lam*lam/(4*Math.PI);
+ const cos2=Math.pow(Math.cos(pol*Math.PI/180),2),polLoss=cos2<1e-6?null:-10*Math.log10(cos2);
+ const Wp=C/(2*afreq*1e9)*Math.sqrt(2/(er+1));
+ const eeff=(er+1)/2+(er-1)/2*Math.pow(1+12*(ph/1000)/Wp,-0.5);
+ const dL=0.412*(ph/1000)*((eeff+0.3)*(Wp/(ph/1000)+0.264))/((eeff-0.258)*(Wp/(ph/1000)+0.8));
+ const Lp=C/(2*afreq*1e9*Math.sqrt(eeff))-2*dL;
+ // 3 modulation
+ const ebn0=g("ebn0"),targetExp=g("target"),coderate=g("coderate"),mbw=g("mbw"),msnr=g("snr");
+ const target=Math.pow(10,targetExp),berNow=ber(modSel,ebn0),req=reqEbn0(modSel,target);
+ const etaSpec=bitsPerSym(modSel)*coderate;
+ const snrLin=Math.pow(10,msnr/10),shannon=mbw*1e6*Math.log2(1+snrLin);
+ const etaMax=Math.log2(1+snrLin),ebn0Min=(Math.pow(2,etaSpec)-1)/etaSpec,ebn0MinDb=10*Math.log10(ebn0Min);
+ const reqSnr=req+10*Math.log10(etaSpec);
+ // 4 channel
+ const pl0=g("pl0"),d0=g("d0"),nexp=g("nexp"),cdist=g("cdist"),hf=g("hf"),hb=g("hb"),hm=g("hm"),hd=g("hd"),gth=g("gth"),gavg=g("gavg"),vel=g("vel"),dfreq=g("dfreq");
+ const plLog=pl0+10*nexp*Math.log10(cdist/d0);
+ const ahm=(1.1*Math.log10(hf)-0.7)*hm-(1.56*Math.log10(hf)-0.8);
+ const hata=69.55+26.16*Math.log10(hf)-13.82*Math.log10(hb)-ahm+(44.9-6.55*Math.log10(hb))*Math.log10(hd);
+ const hataOk=hf>=150&&hf<=1500&&hb>=30&&hb<=200&&hm>=1&&hm<=10&&hd>=1&&hd<=20;
+ const outage=1-Math.exp(-Math.pow(10,gth/10)/Math.pow(10,gavg/10));
+ const fd=(vel/3.6)/(C/(dfreq*1e9)),coh=fd>0?0.423/fd:null;
+ // 5 tline
+ const z0=g("z0"),rl=g("rl"),xl=g("xl"),len=g("len"),pinc=g("pinc");
+ const den=(rl+z0)*(rl+z0)+xl*xl;
+ const gRe=((rl-z0)*(rl+z0)+xl*xl)/den,gIm=(2*xl*z0)/den;
+ const gMag=Math.hypot(gRe,gIm);
+ const vswr=gMag>=1-1e-12?Infinity:(1+gMag)/(1-gMag),mmLoss=gMag>=1-1e-12?Infinity:-10*Math.log10(1-gMag*gMag);
+ const pRef=pinc*Math.min(1,gMag*gMag),pAcc=Math.max(0,pinc-pRef);
+ const tanB=Math.tan(2*Math.PI*len);
+ let zinRe,zinIm;
+ let zinInf=false;
+ if(Math.abs(tanB)>1e9){if(rl===0&&xl===0){zinInf=true;zinRe=Infinity;zinIm=0;}else{zinRe=z0*z0*rl/(rl*rl+xl*xl);zinIm=-z0*z0*xl/(rl*rl+xl*xl);}}
+ else{const nRe=rl,nIm=xl+z0*tanB,dRe=z0-xl*tanB,dIm=rl*tanB,dd=dRe*dRe+dIm*dIm;
+  zinRe=z0*(nRe*dRe+nIm*dIm)/dd;zinIm=z0*(nIm*dRe-nRe*dIm)/dd;}
+ R={fspl,eirp,pr,noise,snr,margin,maxRangeKm,lam,dipole,monopole,dishG,beam,ae,polLoss,Wp,Lp,eeff,berNow,req,etaSpec,shannon,etaMax,ebn0MinDb,reqSnr,plLog,hata,hataOk,outage,fd,coh,gRe,gIm,gMag,vswr,mmLoss,pRef,pAcc,zinRe,zinIm,zinInf:zinInf||Math.hypot(zinRe,zinIm)>1e12,
+    inputs:{pt,gt,gr,freq,dist,lmisc,bw,nf,temp,sens,afreq,dishD,eta,pol,ph,mod:modSel,ebn0,targetExp,msnr,nexp,cdist,pl0ref:pl0,d0ref:d0,hf,hb,hm,hd,gth,gavg,vel,z0,rl,xl,len}};
+ render(bad);
+}
+
+const FIELD_SEC={};Object.keys(CTL).forEach(k=>CTL[k].forEach(c=>FIELD_SEC[c[0]]=k));
+function sectionBad(bad,sec){const f=bad.filter(id=>FIELD_SEC[id]===sec);return f.length?[[T[lang].invalid+" ("+f.join(", ")+")","bad"]]:[];}
+function render(bad){
+ const t=T[lang],r=R;
+ const kpis=[
+  ["خسارة فضاء حر FSPL","Free-space loss FSPL",fmt(r.fspl)+" dB"],["EIRP","EIRP",fmt(r.eirp)+" dBm"],
+  ["قدرة مستلمة Pr","Received power Pr",fmt(r.pr)+" dBm"],["ضوضاء kTB+NF","Noise kTB+NF",fmt(r.noise)+" dBm"],
+  ["SNR / C/N","SNR / C/N",fmt(r.snr)+" dB"],["هامش الرابط","Link margin",fmt(r.margin)+" dB"],
+  ["أقصى مدى","Maximum range",fmt(r.maxRangeKm)+" km"],["طول الموجة λ","Wavelength λ",fmt(r.lam*100)+" cm"],
+  ["كسب الطبق","Dish gain",fmt(r.dishG)+" dBi"],["عرض حزمة تقريبي","Beamwidth (approx.)",fmt(r.beam)+"°"],
+  ["BER الحالي (تقريبي)","Current BER (approx.)",(r.berNow===0?"<1e-300":r.berNow.toPrecision(3))],["سعة شانون","Shannon capacity",fmt(r.shannon/1e6)+" Mb/s"],
+  ["خسارة هاتا الحضرية (تجريبي)","Urban Hata loss (empirical)",fmt(r.hata)+" dB"],["VSWR","VSWR",isFinite(r.vswr)?(isFinite(r.vswr)?fmt(r.vswr,3):"∞"):"∞"]];
+ $("kpis").innerHTML=kpis.map((k,i)=>'<div class="kpi'+(i===5?(r.margin<0?" bad":r.margin<10?" warn":""):"")+(i===13&&r.vswr>3?" bad":"")+(i===12&&!r.hataOk?" warn":"")+'"><div class="kl" data-ar="'+k[0]+'" data-en="'+k[1]+'">'+(lang==="ar"?k[0]:k[1])+'</div><div class="kv">'+k[2]+"</div></div>").join("");
+ const badW=bad.length?[[t.invalid+" ("+bad.join(", ")+")","bad"]]:[];
+ $("linkOut").innerHTML=table([
+  ["خسارة فضاء حر FSPL","Free-space path loss FSPL",fmt(r.fspl)+" dB"],["EIRP","EIRP",fmt(r.eirp)+" dBm"],
+  ["قدرة مستلمة Pr","Received power Pr",fmt(r.pr)+" dBm"],["ضوضاء حرارية kTB+NF","Thermal noise kTB+NF",fmt(r.noise)+" dBm"],
+  ["SNR / C/N","SNR / C/N",fmt(r.snr)+" dB"],["هامش رابط فوق الحساسية","Link margin above sensitivity",fmt(r.margin)+" dB"],
+  ["أقصى مدى (عكس FSPL)","Maximum range (FSPL inverted)",fmt(r.maxRangeKm)+" km"]]);
+ warns($("linkWarn"),sectionBad(bad,"link").concat([[r.margin<0?t.marginBad:r.margin<10?t.marginLow:t.marginOk,r.margin<0?"bad":r.margin<10?"":"ok"]]).concat(r.fspl<0?[[t.nearField,"bad"]]:[]));
+ $("antOut").innerHTML=table([
+  ["طول موجة λ","Wavelength λ",fmt(r.lam*100)+" cm"],
+  ["ثنائي قطب نصف موجة (تقريبي موسوم)","Half-wave dipole (labelled approx.)",fmt(r.dipole*100)+" cm · 2.15 dBi ref."],
+  ["أحادي قطب ربع موجة (تقريبي موسوم)","Quarter-wave monopole (labelled approx.)",fmt(r.monopole*100)+" cm · 5.15 dBi ref."],
+  ["كسب طبق مكافئ","Parabolic dish gain",fmt(r.dishG)+" dBi"],
+  ["عرض حزمة 3dB تقريبي موسوم 70λ/D","3 dB beamwidth, labelled approx. 70λ/D",fmt(r.beam)+"°"],
+  ["فتحة فعالة Ae","Effective aperture Ae",fmt(r.ae)+" m²"],
+  ["خسارة عدم تطابق استقطاب","Polarization mismatch loss",r.polLoss===null?"≥60 dB":fmt(r.polLoss)+" dB"],
+  ["رقعة: عرض W (تقريبي موسوم)","Patch width W (labelled approx.)",fmt(r.Wp*1000)+" mm"],
+  ["رقعة: طول L وεeff (تقريبي موسوم)","Patch length L & εeff (labelled approx.)",fmt(r.Lp*1000)+" mm · εeff "+fmt(r.eeff,3)]]);
+ warns($("antWarn"),sectionBad(bad,"ant").concat(r.polLoss===null?[[t.polNull,"bad"]]:[]).concat(r.inputs.dishD<r.lam?[[t.dishSmall,""]]:[]).concat(r.beam>360?[[t.beamBad,"bad"]]:[]).concat(r.Lp<=0||r.inputs.ph/1000>r.lam/10?[[t.patchBad,"bad"]]:[]));
+ $("modOut").innerHTML='<div class="btnrow" role="group" aria-label="Modulation">'+MODS.map(m=>'<button type="button" class="act'+(m===modSel?" primary":"")+'" data-mod="'+m+'" aria-pressed="'+(m===modSel)+'">'+m+"</button>").join("")+"</div>"+table([
+  ["BER عند Eb/N0 الحالي (تقريبي موسوم)","BER at current Eb/N0 (labelled approx.)",(r.berNow===0?"<1e-300":r.berNow.toPrecision(3))],
+  ["Eb/N0 المطلوب لهدف BER (تنصيف)","Required Eb/N0 for BER target (bisection)",fmt(r.req)+" dB"],
+  ["كفاءة طيفية (بت/رمز × معدل ترميز)","Spectral efficiency (bits/sym × code rate)",fmt(r.etaSpec)+" b/s/Hz"],
+  ["SNR مطلوب تقريبي","Approximate required SNR",fmt(r.reqSnr)+" dB"],
+  ["سعة شانون C=B·log2(1+SNR)","Shannon capacity C=B·log2(1+SNR)",fmt(r.shannon/1e6)+" Mb/s"],
+  ["أقصى كفاءة شانون عند SNR","Shannon max efficiency at SNR",fmt(r.etaMax)+" b/s/Hz"],
+  ["حد شانون Eb/N0 عند الكفاءة المطلوبة","Shannon Eb/N0 limit at required efficiency",fmt(r.ebn0MinDb)+" dB"]]);
+ document.querySelectorAll("[data-mod]").forEach(b=>b.addEventListener("click",()=>{modSel=b.dataset.mod;compute();logEv("بُدّل التعديل إلى "+modSel,"Modulation switched to "+modSel);const nb=document.querySelector("[data-mod=\""+modSel+"\"]");if(nb)nb.focus();}));
+ warns($("modWarn"),sectionBad(bad,"mod").concat(r.berNow>1e-2?[[t.berHigh,""]]:[]).concat(r.etaSpec>r.etaMax?[[t.shannonOver,"bad"]]:[]));
+ $("chOut").innerHTML=table([
+  ["خسارة مسار لوغاريتمية","Log-distance path loss",fmt(r.plLog)+" dB"],
+  ["خسارة هاتا حضرية (تجريبي موسوم)","Urban Hata loss (labelled empirical)",fmt(r.hata)+" dB"],
+  ["احتمال انقطاع رايلي","Rayleigh outage probability",fmt(r.outage*100,3)+" %"],
+  ["إزاحة دوبلر قصوى fd","Maximum Doppler shift fd",fmt(r.fd)+" Hz"],
+  ["زمن تماسك تقريبي موسوم 0.423/fd","Coherence time, labelled approx. 0.423/fd",r.coh===null?"∞ (v=0)":fmt(r.coh*1000)+" ms"]]);
+ warns($("chWarn"),sectionBad(bad,"ch").concat(r.hataOk?[]:[[t.hataOut,"bad"]]).concat(r.outage>0.1?[[t.outageHigh,""]]:[]));
+ $("tlOut").innerHTML=table([
+  ["معامل انعكاس Γ","Reflection coefficient Γ",fmt(r.gRe,4)+(r.gIm>=0?" + j":" − j")+fmt(Math.abs(r.gIm),4)],
+  ["|Γ|","|Γ|",fmt(r.gMag,4)],["VSWR","VSWR",(isFinite(r.vswr)?(isFinite(r.vswr)?fmt(r.vswr,3):"∞"):"∞")+" : 1"],
+  ["خسارة عدم مطابقة","Mismatch loss",(isFinite(r.mmLoss)?fmt(r.mmLoss):"∞")+" dB"],
+  ["قدرة منعكسة","Reflected power",fmt(r.pRef)+" W ("+fmt(r.gMag*r.gMag*100)+" %)"],
+  ["قدرة مقبولة بالحمل","Power accepted by load",fmt(r.pAcc)+" W"],
+  ["معاوقة دخل Zin (بلا فقد)","Input impedance Zin (lossless)",r.zinInf?"∞ Ω (open circuit / دائرة مفتوحة)":fmt(r.zinRe)+" "+(r.zinIm>=0?"+ j":"− j")+fmt(Math.abs(r.zinIm))+" Ω"]]);
+ warns($("tlWarn"),sectionBad(bad,"tl").concat([[r.vswr>3?t.vswrHigh:r.vswr<=1.5?t.vswrOk:(lang==="ar"?"VSWR مقبول لكنه يحتاج تحسين مطابقة: ":"VSWR acceptable but matching should improve: ")+fmt(r.vswr,2),r.vswr>3?"bad":r.vswr<=1.5?"ok":""]]));
+ drawPlots();applyLang(false);
+}
+function drawPlots(){
+ const r=R,i=r.inputs;
+ const prAt=lk=>i.pt+i.gt+i.gr-i.lmisc-20*Math.log10(4*Math.PI*Math.pow(10,lk)*1000*i.freq*1e9/C);
+ plot("linkCanvas",[{c:"#34ffb2",f:prAt}],-2,4,Math.min(i.sens-20,prAt(4)-5),Math.max(prAt(-2)+5,i.sens+20),"log10 distance (km)","Pr (dBm)",[Math.log10(i.dist),r.pr],i.sens);
+ // pattern polar
+ const cv=$("antCanvas"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ const cx=W/2,cy=H/2,Rr=Math.min(W,H)/2-46;
+ ctx.strokeStyle="rgba(56,225,255,.3)";[0.25,0.5,0.75,1].forEach(s=>{ctx.beginPath();ctx.arc(cx,cy,Rr*s,0,6.283);ctx.stroke();});
+ ctx.beginPath();ctx.moveTo(cx-Rr,cy);ctx.lineTo(cx+Rr,cy);ctx.moveTo(cx,cy-Rr);ctx.lineTo(cx,cy+Rr);ctx.stroke();
+ const pat=(f,col)=>{ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<=360;k++){const th=k*Math.PI/180;const v=Math.abs(f(th));const x=cx+Rr*v*Math.sin(th),y=cy-Rr*v*Math.cos(th);k?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.stroke();};
+ pat(th=>Math.sin(th),"#38e1ff");
+ pat(th=>Math.abs(Math.sin(th))<1e-6?0:Math.cos(Math.PI/2*Math.cos(th))/Math.sin(th),"#34ffb2");
+ ctx.fillStyle="#9db8d8";ctx.font="14px system-ui";ctx.fillText("short dipole sinθ",cx-Rr,34);ctx.fillStyle="#34ffb2";ctx.fillText("half-wave dipole",cx-Rr,56);
+ const cols=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8"];
+ plot("modCanvas",MODS.map((m,k)=>({c:cols[k],f:x=>Math.log10(Math.max(ber(m,x),1e-13))})),-2,20,-12,0,"Eb/N0 (dB)","log10 BER",[i.ebn0,Math.log10(Math.max(r.berNow,1e-13))],i.targetExp,MODS.map((m,k)=>[m,cols[k]]));
+ const ahm=(1.1*Math.log10(i.hf)-0.7)*i.hm-(1.56*Math.log10(i.hf)-0.8);
+ plot("chCanvas",[{c:"#34ffb2",f:x=>{const d=Math.pow(10,x);return i.pl0ref+10*i.nexp*Math.log10(d/i.d0ref);}},{c:"#ff5ea8",f:x=>69.55+26.16*Math.log10(i.hf)-13.82*Math.log10(i.hb)-ahm+(44.9-6.55*Math.log10(i.hb))*(x-3)}],0,4.3,0,210,"log10 distance (m)","Path loss (dB)",[Math.log10(i.cdist),r.plLog],undefined,[["log-distance","#34ffb2"],["Hata urban (empirical)","#ff5ea8"]]);
+ plot("tlCanvas",[{c:"#38e1ff",f:x=>{const rl=Math.pow(10,x),den=(rl+i.z0)*(rl+i.z0)+i.xl*i.xl;const gm=Math.min(0.999999,Math.hypot(((rl-i.z0)*(rl+i.z0)+i.xl*i.xl)/den,2*i.xl*i.z0/den));return Math.min(30,(1+gm)/(1-gm));}}],0,4,1,30,"log10 RL (Ω)","VSWR",[Math.log10(Math.max(i.rl,1)),Math.min(30,r.vswr)]);
+ drawCsv();
+}
+function parseCsv(text){
+ const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s.length);
+ let rows=[],bad=0;
+ lines.forEach((ln,idx)=>{
+  const p=ln.split(/[,;\t]/).map(s=>s.trim().replace(/^"|"$/g,""));
+  if(idx===0&&/distance|rssi/i.test(ln))return;
+  if(p.length!==2){bad++;return;}
+  const num=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+  if(!num.test(p[0])||!num.test(p[1])){bad++;return;}
+  const d=parseFloat(p[0]),y=parseFloat(p[1]);
+  if(!isFinite(d)||!isFinite(y)||d<1e-6||d>1e7||y<-200||y>50){bad++;return;}
+  if(rows.length>=20000){bad++;return;}
+  rows.push({d:d,y:y});});
+ return{rows,bad};
+}
+function analyseCsv(quiet){csvDirty=false;
+ const t=T[lang],{rows,bad}=parseCsv($("csvText").value);
+ if(rows.length<2||new Set(rows.map(r=>r.d)).size<2){csvRes=null;$("csvOut").innerHTML="";warns($("csvWarn"),[[t.csvFew,"bad"]].concat(bad?[[bad+" "+t.csvBad,""]]:[]));drawCsv();return;}
+ const xs=rows.map(r=>Math.log10(r.d)),ys=rows.map(r=>r.y),n=rows.length;
+ const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;
+ let sxy=0,sxx=0;xs.forEach((x,k)=>{sxy+=(x-mx)*(ys[k]-my);sxx+=(x-mx)*(x-mx);});
+ if(!(sxx>1e-12)){csvRes=null;$("csvOut").innerHTML="";warns($("csvWarn"),[[t.csvFew,"bad"]]);drawCsv();return;}
+ const slope=sxy/sxx,intercept=my-slope*mx;
+ let ssRes=0,ssTot=0;ys.forEach((y,k)=>{const p=intercept+slope*xs[k];ssRes+=(y-p)*(y-p);ssTot+=(y-my)*(y-my);});
+ csvRes={nExp:-slope/10,ref:intercept,rmse:Math.sqrt(ssRes/n),r2:ssTot>0?1-ssRes/ssTot:1,count:n,bad:bad,rows:rows,slope:slope};
+ $("csvOut").innerHTML=table([
+  ["أسّ خسارة المسار n المستخرج","Extracted path-loss exponent n",fmt(csvRes.nExp,3)],
+  ["RSSI مرجعي عند 1م","Reference RSSI at 1 m",fmt(csvRes.ref)+" dBm"],
+  ["RMSE","RMSE",fmt(csvRes.rmse)+" dB"],["R²","R²",fmt(csvRes.r2,4)],
+  ["صفوف صالحة / مرفوضة","Valid / rejected rows",n+" / "+bad]]);
+ warns($("csvWarn"),(csvSynthetic?[[t.csvSynth,""]]:[]).concat(bad?[[bad+" "+t.csvBad,""]]:[]));
+ drawCsv();if(!quiet)logEv(t.csvDone+" (n="+fmt(csvRes.nExp,2)+")",t.csvDone+" (n="+fmt(csvRes.nExp,2)+")");
+}
+function drawCsv(){
+ const cv=$("csvCanvas");if(!cv)return;const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ axes(ctx,W,H,"log10 distance (m)","RSSI (dBm)");
+ if(!csvRes){ctx.fillStyle="#9db8d8";ctx.font="15px system-ui";ctx.fillText(lang==="ar"?"حلّل CSV لعرض الانحدار":"Analyse a CSV to show the regression",90,80);return;}
+ const xs=csvRes.rows.map(r=>Math.log10(r.d)),ys=csvRes.rows.map(r=>r.y);
+ const xmin=xs.reduce((a,b)=>Math.min(a,b),Infinity),xmax=xs.reduce((a,b)=>Math.max(a,b),-Infinity),ymin=ys.reduce((a,b)=>Math.min(a,b),Infinity)-5,ymax=ys.reduce((a,b)=>Math.max(a,b),-Infinity)+5;
+ const X=x=>70+(x-xmin)/((xmax-xmin)||1)*(W-110),Y=y=>H-50-(y-ymin)/((ymax-ymin)||1)*(H-80);
+ ctx.fillStyle="#9db8d8";ctx.font="12px system-ui";for(let k=0;k<=4;k++){const xv=xmin+(xmax-xmin)*k/4,yv=ymin+(ymax-ymin)*k/4;ctx.fillText(fmt(xv,1),X(xv)-12,H-32);ctx.fillText(fmt(yv,0),8,Y(yv)+4);}
+ ctx.strokeStyle="#34ffb2";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(X(xmin),Y(csvRes.ref+csvRes.slope*xmin));ctx.lineTo(X(xmax),Y(csvRes.ref+csvRes.slope*xmax));ctx.stroke();
+ ctx.fillStyle="#ffd166";csvRes.rows.forEach(r=>{ctx.beginPath();ctx.arc(X(Math.log10(r.d)),Y(r.y),6,0,6.283);ctx.fill();});
+}
+function sampleCsv(){
+ const ds=[1,2,3,5,8,12,20,35,60,100,170,300];
+ const noise=[0.8,-1.2,0.5,1.6,-0.7,0.3,-1.8,1.1,-0.4,0.9,-1.5,0.6];
+ $("csvText").value="distance_m,rssi_dbm\n"+ds.map((d,k)=>d+","+(-42-31*Math.log10(d)+noise[k]).toFixed(1)).join("\n");sampleText=$("csvText").value;
+ csvSynthetic=true;analyseCsv();logEv(T[lang].sampleLoaded,T[lang].sampleLoaded);
+}
+function sanitize(v){if(typeof v==="number")return isFinite(v)?String(v):"";const s=String(v);const t=/^\s*[=+\-@\t\r]/.test(s)?"'"+s:s;return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);logEv(T[lang].exported+" "+name,T[lang].exported+" "+name);}
+function exportRows(){
+ const r=R;const rows=[["metric","value"],["lab","LAB 20 Telecommunications & Antenna Engineering Lab"],["developer","Developer Mortada / المطور مرتضى"],
+ ["fspl_db",r.fspl],["eirp_dbm",r.eirp],["pr_dbm",r.pr],["noise_dbm",r.noise],["snr_db",r.snr],["link_margin_db",r.margin],["max_range_km",r.maxRangeKm],
+ ["wavelength_m",r.lam],["dish_gain_dbi",r.dishG],["beamwidth_deg_approx",r.beam],["modulation",modSel],["ber_approx",r.berNow===0?"<1e-300":r.berNow],["required_ebn0_db_approx",r.req],
+ ["shannon_capacity_bps",r.shannon],["log_distance_pl_db",r.plLog],["hata_pl_db_empirical",r.hata],["hata_within_validity",r.hataOk?"yes":"no_extrapolation"],["rayleigh_outage",r.outage],["doppler_hz",r.fd],
+ ["vswr",isFinite(r.vswr)?r.vswr:"Infinity"],["mismatch_loss_db",isFinite(r.mmLoss)?r.mmLoss:"Infinity"]];
+ if(csvRes)rows.push(["csv_source",csvSynthetic?"synthetic_sample_labelled":"user_imported"],["csv_rows_valid",csvRes.count],["csv_rows_rejected",csvRes.bad],["csv_path_loss_exponent_n",csvRes.nExp],["csv_ref_rssi_1m_dbm",csvRes.ref],["csv_rmse_db",csvRes.rmse],["csv_r2",csvRes.r2]);
+ return rows;
+}
+$("exportCsv").addEventListener("click",()=>{download("lab-telecom-antennas.csv",exportRows().map(r=>r.map(sanitize).join(",")).join("\n"),"text/csv");});
+$("exportJson").addEventListener("click",()=>{const o={};exportRows().slice(1).forEach(r=>o[r[0]]=r[1]);download("lab-telecom-antennas.json",JSON.stringify(o,null,2),"application/json");});
+$("csvRun").addEventListener("click",()=>{csvSynthetic=($("csvText").value===sampleText&&sampleText!=="");analyseCsv();});
+$("csvText").addEventListener("input",()=>{csvDirty=true;csvSynthetic=false;if(csvRes){csvRes=null;$("csvOut").innerHTML="";warns($("csvWarn"),[[lang==="ar"?"عُدّل النص — اضغط «تحليل CSV» لتحديث النتائج (النتائج القديمة أُلغيت).":"Text edited — press Analyse CSV to update (stale results cleared).",""]]);drawCsv();}});
+$("csvSample").addEventListener("click",sampleCsv);
+$("csvFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(f.size>2000000){warns($("csvWarn"),[[lang==="ar"?"الملف أكبر من 2MB — رُفض قبل القراءة.":"File larger than 2 MB — rejected before reading.","bad"]]);return;}f.text().then(txt=>{$("csvText").value=txt;csvSynthetic=false;analyseCsv();});});
+function applyLang(rerender){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(el=>{el.textContent=lang==="ar"?el.dataset.ar:el.dataset.en;});
+ document.querySelectorAll("[data-ar-label]").forEach(el=>{el.setAttribute("aria-label",lang==="ar"?el.dataset.arLabel:el.dataset.enLabel);});
+ $("langAr").setAttribute("aria-pressed",lang==="ar");$("langEn").setAttribute("aria-pressed",lang==="en");
+ $("sabInput").placeholder=lang==="ar"?"اسأل صابونة…":"Ask Sabouna…";
+ $("sabInput").setAttribute("aria-label",lang==="ar"?"سؤالك":"Your question");
+ $("sabClose").setAttribute("aria-label",lang==="ar"?"إغلاق":"Close");
+ $("sabBtn").setAttribute("aria-label",lang==="ar"?"صابونة AI":"Sabouna AI");
+ $("sabPanel").setAttribute("aria-label",lang==="ar"?"صابونة AI":"Sabouna AI");
+ $("csvFile").setAttribute("aria-label",lang==="ar"?"ملف CSV":"CSV file");
+ document.querySelectorAll("#eventLog li").forEach(li=>{if(li.dataset.ar)li.innerHTML="<b>"+li.dataset.time+"</b> "+(lang==="ar"?li.dataset.ar:li.dataset.en);});
+ renderQuick();
+ if(rerender){compute();if(csvRes&&!csvDirty)analyseCsv(true);}
+}
+$("langAr").addEventListener("click",()=>{lang="ar";applyLang(true);});
+$("langEn").addEventListener("click",()=>{lang="en";applyLang(true);});
+// Sabouna AI
+const sabHistory=[];
+function sabMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;$("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;return d;}
+function renderQuick(){const t=T[lang];$("sabQuick").innerHTML=[t.q1,t.q2,t.q3,t.q4].map(q=>'<button type="button">'+q+"</button>").join("");
+ $("sabQuick").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>askSab(b.textContent)));}
+function localAnswer(q){
+ const s=q.toLowerCase(),r=R,ar=lang==="ar";
+ const has=(...ws)=>ws.some(w=>/^[a-z0-9 /-]+$/.test(w)?new RegExp("\\b"+w.replace(/ /g,"\\s+")+"\\b").test(s):s.includes(w));
+ if(has("هامش الرابط","link margin","قدرة مستلمة","القدرة المستلمة","received power","fspl","أقصى مدى","maximum range","max range","ميزانية رابط","ميزانية الرابط","link budget"))
+  return ar?("هامش رابطك الحالي "+fmt(r.margin)+" dB: قدرة مستلمة "+fmt(r.pr)+" dBm، خسارة فضاء حر "+fmt(r.fspl)+" dB، SNR ‏"+fmt(r.snr)+" dB، وأقصى مدى "+fmt(r.maxRangeKm)+" km عند حساسية المستقبل الحالية. "+(r.margin<0?"الرابط لا يغلق — ارفع القدرة/الكسب أو قصّر المسافة.":"الرابط يغلق."))
+           :("Your current link margin is "+fmt(r.margin)+" dB: received power "+fmt(r.pr)+" dBm, FSPL "+fmt(r.fspl)+" dB, SNR "+fmt(r.snr)+" dB, max range "+fmt(r.maxRangeKm)+" km at the current sensitivity. "+(r.margin<0?"The link does not close — raise power/gain or shorten the distance.":"The link closes."));
+ if(has("ber","شانون","shannon","التعديل","modulation","qam","bpsk","qpsk"))
+  return ar?("تعديلك "+modSel+" عند Eb/N0 الحالي يعطي BER تقريبياً "+(r.berNow===0?"<1e-300":r.berNow.toPrecision(3))+" (صيغة erfc موسومة، AWGN بلا ترميز)، والمطلوب لهدفك "+fmt(r.req)+" dB. سعة شانون "+fmt(r.shannon/1e6)+" Mb/s وأقصى كفاءة "+fmt(r.etaMax)+" b/s/Hz؛ حد شانون لـEb/N0 عند كفاءتك "+fmt(r.ebn0MinDb)+" dB.")
+           :("Your "+modSel+" at the current Eb/N0 gives an approximate BER of "+(r.berNow===0?"<1e-300":r.berNow.toPrecision(3))+" (labelled erfc formula, uncoded AWGN); your target needs "+fmt(r.req)+" dB. Shannon capacity is "+fmt(r.shannon/1e6)+" Mb/s, max efficiency "+fmt(r.etaMax)+" b/s/Hz, and the Shannon Eb/N0 limit at your efficiency is "+fmt(r.ebn0MinDb)+" dB.");
+ if(has("هوائي","الهوائيات","antenna","antennas","طبق مكافئ","الطبق المكافئ","dish antenna","استقطاب","polarization","رقعة ميكروستريب","patch antenna"))
+  return ar?("طول الموجة "+fmt(r.lam*100)+" cm، ثنائي قطب "+fmt(r.dipole*100)+" cm، كسب طبقك "+fmt(r.dishG)+" dBi بعرض حزمة تقريبي "+fmt(r.beam)+"°، وخسارة الاستقطاب "+(r.polLoss===null?"≥60 dB (تعامد)":fmt(r.polLoss)+" dB")+".")
+           :("Wavelength "+fmt(r.lam*100)+" cm, dipole "+fmt(r.dipole*100)+" cm, your dish gain "+fmt(r.dishG)+" dBi with approx. beamwidth "+fmt(r.beam)+"°, polarization loss "+(r.polLoss===null?"≥60 dB (orthogonal)":fmt(r.polLoss)+" dB")+".");
+ if(has("vswr","مطابقة المعاوقة","impedance matching","معامل انعكاس","reflection coefficient","معاوقة الحمل","load impedance","خط نقل","خط النقل","transmission line"))
+  return ar?("VSWR الحالي "+(isFinite(r.vswr)?fmt(r.vswr,3):"∞")+" : 1، |Γ| ‏"+fmt(r.gMag,3)+"، خسارة عدم مطابقة "+(isFinite(r.mmLoss)?fmt(r.mmLoss):"∞")+" dB، قدرة منعكسة "+fmt(r.pRef)+" W ومقبولة "+fmt(r.pAcc)+" W. المطابقة التامة ZL=Z0 تعطي VSWR=1.")
+           :("Current VSWR "+(isFinite(r.vswr)?fmt(r.vswr,3):"∞")+" : 1, |Γ| "+fmt(r.gMag,3)+", mismatch loss "+(isFinite(r.mmLoss)?fmt(r.mmLoss):"∞")+" dB, reflected "+fmt(r.pRef)+" W, accepted "+fmt(r.pAcc)+" W. A perfect match ZL=Z0 gives VSWR=1.");
+ if(has("هاتا","hata","انتشار الموجات","خسارة المسار","propagation","رايلي","rayleigh","دوبلر","doppler","احتمال انقطاع","outage probability"))
+  return ar?("خسارة لوغاريتمية "+fmt(r.plLog)+" dB، هاتا حضرية "+fmt(r.hata)+" dB"+(r.hataOk?" (داخل حدود الصلاحية)":" (خارج حدود الصلاحية — استقراء)")+"، احتمال انقطاع رايلي "+fmt(r.outage*100,2)+"٪، دوبلر "+fmt(r.fd)+" Hz.")
+           :("Log-distance loss "+fmt(r.plLog)+" dB, urban Hata "+fmt(r.hata)+" dB"+(r.hataOk?" (inside validity range)":" (outside validity range — extrapolation)")+", Rayleigh outage "+fmt(r.outage*100,2)+"%, Doppler "+fmt(r.fd)+" Hz.");
+ if(has("csv","rssi","قياسات rssi","rssi measurements","انحدار","regression"))
+  return csvRes?(ar?((csvSynthetic?"من العيّنة الاصطناعية الموسومة (ليست قياساتك): ":"من CSV الذي استوردته: " )+"أسّ خسارة المسار n="+fmt(csvRes.nExp,3)+"، مرجع 1م "+fmt(csvRes.ref)+" dBm، RMSE ‏"+fmt(csvRes.rmse)+" dB، R² ‏"+fmt(csvRes.r2,3)+".")
+                    :((csvSynthetic?"From the labelled synthetic sample (not your measurements): ":"From your imported CSV: " )+"path-loss exponent n="+fmt(csvRes.nExp,3)+", 1 m reference "+fmt(csvRes.ref)+" dBm, RMSE "+fmt(csvRes.rmse)+" dB, R² "+fmt(csvRes.r2,3)+"."))
+               :(ar?"لم تحلّل CSV بعد — الصق قياسات distance_m,rssi_dbm أو جرّب العيّنة الاصطناعية الموسومة في قسم CSV.":"No CSV analysed yet — paste distance_m,rssi_dbm measurements or try the labelled synthetic sample in the CSV section.");
+ if(has("كيف أستخدم المختبر","كيف استخدم المختبر","كيف أستخدم هذا المختبر","طريقة الاستخدام","how do i use this lab","how do i use the lab","how to use this lab","اشرح المختبر","explain this lab","ما هذا المختبر","what is this lab"))
+  return ar?"ابدأ بلوحة التحكم (14 مؤشراً حياً)، ثم غيّر مدخلات الوحدات الست: رابط فرايس، هوائيات ونمط إشعاع، تعديل وBER وشانون، انتشار وهاتا ورايلي ودوبلر، خط نقل وVSWR، وCSV قياسات RSSI. كل النماذج التقريبية موسومة وحدودها في قسم النظرية."
+           :"Start at the dashboard (14 live indicators), then change inputs in the six modules: Friis link, antennas and pattern, modulation/BER/Shannon, propagation/Hata/Rayleigh/Doppler, transmission line and VSWR, and RSSI CSV. All approximate models are labelled with limits in the theory section.";
+ return null;
+}
+async function askSab(q){
+ q=(q||"").trim();if(!q)return;
+ sabMsg(q,"user");$("sabInput").value="";
+ const local=localAnswer(q);
+ if(local){sabMsg(local,"bot");sabHistory.push({role:"user",content:q},{role:"assistant",content:local});return;}
+ const wait=sabMsg(T[lang].thinking,"bot");
+ try{
+  const ctrl=new AbortController();setTimeout(()=>ctrl.abort(),20000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:q,project:"lab-telecom-antennas",lang:lang,history:sabHistory.slice(-10)})});
+  const data=await res.json().catch(()=>({}));
+  if(res.ok&&data.reply){wait.textContent=data.reply;sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+  else wait.textContent=data.error||T[lang].unavail;
+ }catch(e){wait.textContent=T[lang].unavail;}
+ $("sabMsgs").scrollTop=1e9;
+}
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();askSab($("sabInput").value);});
+$("sabBtn").addEventListener("click",()=>{const p=$("sabPanel"),open=p.classList.toggle("open");$("sabBtn").setAttribute("aria-expanded",open);
+ if(open&&!$("sabMsgs").children.length)sabMsg(T[lang].hello,"bot");if(open)$("sabInput").focus();});
+function closeSab(){$("sabPanel").classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();}
+$("sabClose").addEventListener("click",closeSab);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))closeSab();});
+document.addEventListener("pointermove",e=>{
+ const b=$("sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+ const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy)||1;
+ document.querySelectorAll("#sabBtn .pupil").forEach(p=>{p.style.transform="translate("+(dx/d*3)+"px,"+(dy/d*3.5)+"px)";});
+},{passive:true});
+buildCtl("link",$("linkCtl"));buildCtl("ant",$("antCtl"));buildCtl("mod",$("modCtl"));buildCtl("ch",$("chCtl"));buildCtl("tl",$("tlCtl"));
+compute();sampleCsv();applyLang(false);
+logEv("حُمّل مختبر الاتصالات والهوائيات — 14 مؤشراً حياً","Telecom & antenna lab loaded — 14 live indicators");
+</script>
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — مشهد بطل حي + جسيمات أمامية ===== */
+(function(){
+"use strict";
+var THEME="network",CAP="LAB 20 · TELECOM & ANTENNAS · LIVE";
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COL=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8","#ffd166"];
+function mkScene(){
+  var host=document.querySelector("header.hero, .hero, header, nav")||document.querySelector(".wrap,main,.container")||document.body;
+  var d=document.createElement("div");d.className="mz-scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<canvas></canvas><div class="mz-cap">'+CAP+'</div>';
+  if(host===document.body||host.classList.contains("wrap")||host.tagName==="MAIN"){host.insertBefore(d,host.firstChild);}
+  else if(host.parentNode){host.parentNode.insertBefore(d,host.nextSibling);}
+  return d.querySelector("canvas");
+}
+var cv=mkScene(),ctx=cv.getContext("2d"),W=0,H=0,t=0,raf=0,running=true;
+var pc=document.createElement("canvas");pc.className="mz-particles";pc.setAttribute("aria-hidden","true");
+document.body.appendChild(pc);var px=pc.getContext("2d"),parts=[];
+function resize(){
+  var r=(cv.parentNode||cv).getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(r.width,50);H=Math.max(r.height,50);
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pc.width=innerWidth;pc.height=innerHeight;
+  var n=Math.min(46,Math.max(20,Math.round(innerWidth/28)));parts=[];
+  for(var i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.2,s:.25+Math.random()*.7,c:COL[i%COL.length],p:Math.random()*6.28});
+}
+function glow(x,y,r,c){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function orbitScene(cx,cy,R){
+  glow(cx,cy,R*1.15,"rgba(56,225,255,.30)");
+  var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);
+  g.addColorStop(0,"#7df3ff");g.addColorStop(.55,"#1d7fd6");g.addColorStop(1,"#062a5e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(190,245,255,.55)";ctx.lineWidth=1;
+  for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(t*.5+i*.63))+.01,R,0,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy+i*R*.36,R*Math.cos(i*.36),R*.16,0,0,6.283);ctx.stroke();}
+  for(var k=0;k<4;k++){var rx=R*(1.45+k*.34),ry=rx*.42,tilt=-.42+k*.2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.75;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<3;s++){var a=t*(.55-k*.08)+s*2.09+k,sx=Math.cos(a)*rx,sy=Math.sin(a)*ry;
+      ctx.strokeStyle=COL[k];ctx.setLineDash([4,7]);ctx.lineDashOffset=-t*36;ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      glow(sx,sy,17,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,3.4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  var pr=(t*46)%(R*1.9);ctx.strokeStyle="rgba(52,255,178,"+(0.75*(1-pr/(R*1.9)))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R+pr,0,6.283);ctx.stroke();
+}
+function networkScene(cx,cy,R){
+  var N=11,nodes=[];
+  for(var i=0;i<N;i++){var a=t*.22+i*(6.283/N),rr=R*(1.25+((i*37)%10)/16);
+    nodes.push({x:cx+Math.cos(a)*rr*1.55,y:cy+Math.sin(a)*rr*.72,c:COL[i%COL.length]});}
+  glow(cx,cy,R*1.5,"rgba(138,125,255,.34)");
+  nodes.forEach(function(n,i){
+    ctx.strokeStyle="rgba(56,225,255,.4)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(n.x,n.y);ctx.stroke();
+    var m=nodes[(i+1)%N];ctx.strokeStyle="rgba(138,125,255,.30)";
+    ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+    var p=((t*.35)+(i*.17))%1;glow(cx+(n.x-cx)*p,cy+(n.y-cy)*p,13,n.c);
+    glow(n.x,n.y,24,n.c);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(n.x,n.y,4,0,6.283);ctx.fill();});
+  glow(cx,cy,44,"rgba(52,255,178,.8)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(cx,cy,11+Math.sin(t*3)*2,0,6.283);ctx.fill();
+}
+function waveScene(cx,cy,R){
+  for(var k=0;k<5;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6-k*.3;ctx.globalAlpha=.95-k*.13;
+    ctx.shadowColor=COL[k];ctx.shadowBlur=13;ctx.beginPath();
+    for(var x=0;x<=W;x+=5){var y=cy+Math.sin(x*.016+t*(1.6+k*.35)+k*1.25)*(26+k*13)*Math.sin(x/W*Math.PI);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+  for(var i=0;i<26;i++){var bx=(i/25)*W,bh=Math.abs(Math.sin(t*2.4+i*1.7))*(34+((i*53)%46));
+    ctx.fillStyle=COL[i%COL.length];ctx.globalAlpha=.5;
+    ctx.fillRect(bx-3,H-34-bh,6,bh);ctx.globalAlpha=1;}
+}
+function atomScene(cx,cy,R){
+  glow(cx,cy,R*1.4,"rgba(255,94,168,.30)");
+  for(var k=0;k<4;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/4+t*.14);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.8;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(0,0,R*1.9,R*.68,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<2;s++){var a=t*(1.1+k*.22)+s*Math.PI,ex=Math.cos(a)*R*1.9,ey=Math.sin(a)*R*.68;
+      glow(ex,ey,19,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  glow(cx,cy,52,"rgba(255,209,102,.85)");ctx.fillStyle="#fff7e0";
+  ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t*3.4)*3,0,6.283);ctx.fill();
+}
+function circuitScene(cx,cy,R){
+  ctx.lineWidth=2;
+  for(var i=0;i<14;i++){var y=24+i*((H-48)/13),x0=(i%3)*70+16;
+    ctx.strokeStyle=COL[i%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x0,y);ctx.lineTo(cx-R+((i*67)%90),y);ctx.lineTo(cx-R+((i*67)%90),cy+((i%5)-2)*26);
+    ctx.lineTo(cx,cy+((i%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p=((t*.5)+(i*.13))%1;glow(x0+(cx-x0)*p,y,12,COL[i%COL.length]);}
+  var s=R*1.05;ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle="rgba(8,24,48,.92)";ctx.strokeStyle="#38e1ff";ctx.lineWidth=2.4;
+  ctx.shadowColor="#38e1ff";ctx.shadowBlur=26;
+  ctx.beginPath();ctx.roundRect(-s/2,-s/2,s,s,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(52,255,178,.85)";
+  for(var j=0;j<6;j++){var o=-s/2+12+j*(s-24)/5;
+    ctx.beginPath();ctx.moveTo(o,-s/2);ctx.lineTo(o,-s/2-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o,s/2);ctx.lineTo(o,s/2+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s/2,o);ctx.lineTo(-s/2-20,o);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s/2,o);ctx.lineTo(s/2+20,o);ctx.stroke();}
+  glow(0,0,s*.62,"rgba(52,255,178,.55)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(0,0,13+Math.sin(t*3.2)*3,0,6.283);ctx.fill();ctx.restore();
+}
+function codeScene(cx,cy,R){
+  ctx.font="700 17px monospace";ctx.textAlign="center";
+  var glyphs="01<>{}[]();=+-*/#@$%";
+  for(var i=0;i<Math.floor(W/34);i++){var x=20+i*34,sp=44+((i*71)%70),off=(t*sp+i*97)%(H+160);
+    for(var j=0;j<7;j++){var y=off-j*24;if(y<8||y>H-8)continue;
+      ctx.fillStyle=COL[(i+j)%COL.length];ctx.globalAlpha=1-j*.13;
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=j===0?14:0;
+      ctx.fillText(glyphs[(i*7+j+Math.floor(t*2))%glyphs.length],x,y);}}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;glow(cx,cy,R*1.2,"rgba(52,255,178,.26)");
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2,cy=H/2-8,R=Math.min(W,H)*.27;
+  ({orbit:orbitScene,network:networkScene,wave:waveScene,atom:atomScene,
+    circuit:circuitScene,code:codeScene}[THEME]||networkScene)(cx,cy,R);
+  px.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(function(p){p.y-=p.s;p.x+=Math.sin(t*1.4+p.p)*.35;
+    if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth;}
+    px.globalAlpha=.55+.45*Math.sin(t*2.6+p.p);px.fillStyle=p.c;
+    px.shadowColor=p.c;px.shadowBlur=9;
+    px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill();});
+  px.globalAlpha=1;px.shadowBlur=0;
+}
+function loop(){if(!running)return;t+=.016;draw();raf=requestAnimationFrame(loop);}
+resize();addEventListener("resize",function(){resize();if(reduced)draw();});
+if(reduced){t=1.2;draw();}
+else{loop();
+  document.addEventListener("visibilitychange",function(){
+    running=!document.hidden;if(running)loop();else cancelAnimationFrame(raf);});}
+})();
+
+
+</script>
+</body>
+</html>

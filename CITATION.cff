@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 20 — Telecommunications & Antenna Engineering Lab"
+abstract: "Interactive bilingual university lab (MURTAZA ENGINEERING & TECHNOLOGY LABS): Friis link budget with free-space loss and thermal noise, dipole/monopole/parabolic/patch antennas and radiation pattern, modulation BER over AWGN with Shannon capacity, log-distance and Hata propagation, Rayleigh outage and Doppler, transmission-line impedance matching, and RSSI CSV regression. All values computed live with documented model limits."
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-25"
+url: "https://murtaza-omr.github.io/lab-telecom-antennas/"
+repository-code: "https://github.com/Murtaza-omr/lab-telecom-antennas"
+license: MIT
+keywords:
+  - telecommunications
+  - antenna engineering
+  - link budget
+  - Friis
+  - BER
+  - Shannon capacity
+  - propagation
+  - transmission line
+  - VSWR
